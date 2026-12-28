@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { ArrowLeftRight, Bell, LayoutDashboard, Landmark, LogOut, MoreHorizontal, Moon, Plus, Repeat, Search, Settings, Sun, Tags, Users, X } from 'lucide-react'
+import { ArrowLeftRight, Bell, LayoutDashboard, Landmark, LogOut, MoreHorizontal, Moon, Plus, Repeat, Scale, Search, Settings, Sun, Tags, Users, X } from 'lucide-react'
 import { useWallet } from '@/contexts/WalletContext'
 import { useAuth } from '@/contexts/AuthContext'
 import { Select, Input } from '@/components/ui/input'
@@ -17,6 +17,7 @@ const LATERAL = [
   { to: '/lancamentos', rotulo: 'Lançamentos', icone: ArrowLeftRight },
   { to: '/fixas', rotulo: 'Contas fixas', icone: Repeat },
   { to: '/contas', rotulo: 'Contas', icone: Landmark },
+  { to: '/dividas', rotulo: 'Dívidas', icone: Scale },
   { to: '/categorias', rotulo: 'Categorias', icone: Tags },
   { to: '/pessoas', rotulo: 'Pessoas', icone: Users },
   { to: '/ajustes', rotulo: 'Ajustes', icone: Settings },

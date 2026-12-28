@@ -3,12 +3,12 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Trash2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useWallet } from '@/contexts/WalletContext'
-import { useCategorias, useSaldos } from '@/lib/queries'
+import { useCategorias, useDividas, useSaldos } from '@/lib/queries'
 import { Button } from '@/components/ui/button'
 import { DialogContent } from '@/components/ui/dialog'
 import { Field, Input, Select } from '@/components/ui/input'
 import { Erro } from '@/components/common'
-import { cn, hoje, msgErro, parseBRL } from '@/lib/utils'
+import { brl, cn, hoje, msgErro, parseBRL } from '@/lib/utils'
 import type { Transacao, TipoTransacao } from '@/lib/types'
 
 type TipoForm = 'despesa' | 'receita' | 'transferencia'
@@ -19,6 +19,7 @@ export default function LancamentoForm({ inicial, onClose }: { inicial: Partial<
   const qc = useQueryClient()
   const cats = useCategorias()
   const saldos = useSaldos()
+  const dividas = useDividas()
   const novo = !inicial.id
   const bloqueado = inicial.tipo === 'pagamento_fatura' || !!inicial.cartao_id
 
@@ -33,11 +34,14 @@ export default function LancamentoForm({ inicial, onClose }: { inicial: Partial<
     efetivada: inicial.status === 'efetivada',
     data_efetivacao: inicial.data_efetivacao ?? hoje(),
     observacao: inicial.observacao ?? '',
+    divida_id: inicial.divida_id ?? '',
   })
   const [msg, setMsg] = useState('')
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }))
 
   const contas = (saldos.data ?? []).filter((c) => !c.arquivada || c.conta_id === inicial.conta_id)
+  const dividasOpcoes = (dividas.data ?? []).filter((d) =>
+    d.id === inicial.divida_id || (d.tipo === (f.tipo === 'receita' ? 'a_receber' : 'a_pagar') && d.status !== 'cancelada' && d.restante > 0.004))
   const categorias = (cats.data ?? []).filter((c) => c.tipo === (f.tipo === 'receita' ? 'receita' : 'despesa') && !c.arquivada)
 
   const salvar = useMutation({
@@ -57,6 +61,7 @@ export default function LancamentoForm({ inicial, onClose }: { inicial: Partial<
         status: f.efetivada ? 'efetivada' : 'pendente',
         data_efetivacao: f.efetivada ? f.data_efetivacao : null,
         observacao: f.observacao.trim() || null,
+        divida_id: f.tipo === 'transferencia' ? null : f.divida_id || null,
       }
       const q = novo
         ? supabase.from('transacoes').insert({ ...corpo, carteira_id: atual!.id, tipo: f.tipo })
@@ -124,6 +129,14 @@ export default function LancamentoForm({ inicial, onClose }: { inicial: Partial<
           {f.tipo === 'receita' ? 'Já foi recebida' : f.tipo === 'despesa' ? 'Já foi paga' : 'Já foi realizada'}
         </label>
         {f.efetivada && <Field label="Data da efetivação"><Input type="date" value={f.data_efetivacao} onChange={(e) => set('data_efetivacao', e.target.value)} /></Field>}
+        {f.tipo !== 'transferencia' && dividasOpcoes.length > 0 && (
+          <Field label={f.tipo === 'receita' ? 'Abate qual valor a receber? (opcional)' : 'Abate qual dívida? (opcional)'}>
+            <Select value={f.divida_id} onChange={(e) => set('divida_id', e.target.value)}>
+              <option value="">Nenhuma</option>
+              {dividasOpcoes.map((d) => <option key={d.id} value={d.id}>{d.credor} · em aberto {brl(d.restante)}</option>)}
+            </Select>
+          </Field>
+        )}
         <Field label="Observação (opcional)"><Input value={f.observacao} onChange={(e) => set('observacao', e.target.value)} /></Field>
         <Erro>{msg}</Erro>
         <div className="flex gap-2">

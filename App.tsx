@@ -12,6 +12,7 @@ import Ajustes from '@/features/ajustes/Ajustes'
 import Fixas from '@/features/fixas/Fixas'
 import Categorias from '@/features/categorias/Categorias'
 import Mais from '@/features/mais/Mais'
+import Dividas from '@/features/dividas/Dividas'
 
 const Dashboard = lazy(() => import('@/features/dashboard/Dashboard'))
 
@@ -34,6 +35,7 @@ function Rotas() {
         <Route path="fixas" element={<Fixas />} />
         <Route path="categorias" element={<Categorias />} />
         <Route path="mais" element={<Mais />} />
+        <Route path="dividas" element={<Dividas />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

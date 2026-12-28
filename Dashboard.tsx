@@ -5,7 +5,7 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import { Check } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useWallet } from '@/contexts/WalletContext'
-import { useCategorias, useSaldos } from '@/lib/queries'
+import { useCategorias, useDividas, useSaldos } from '@/lib/queries'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import ConfirmarPagamento from '@/components/ConfirmarPagamento'
@@ -24,6 +24,7 @@ export default function Dashboard() {
   const [mes, setMes] = useState(mesDe(hoje()))
   const saldos = useSaldos()
   const cats = useCategorias()
+  const dividas = useDividas()
 
   const resumo = useQuery({
     queryKey: ['resumo', atual?.id, mes],
@@ -169,6 +170,24 @@ export default function Dashboard() {
               ))}
             </ul>
             <Link to="/lancamentos" className="mt-2 inline-block text-sm underline underline-offset-4">Ver todos os lançamentos</Link>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle>Dívidas</CardTitle></CardHeader>
+          <CardContent>
+            {(() => {
+              const abertas = (dividas.data ?? []).filter((d) => d.tipo === 'a_pagar' && d.status !== 'cancelada' && d.restante > 0.004)
+              const neg = abertas.filter((d) => d.negativada)
+              if (abertas.length === 0) return <p className="py-4 text-sm text-muted-foreground">Nenhuma dívida em aberto.</p>
+              return (
+                <>
+                  <p className="text-xl font-semibold tabular-nums text-destructive">{brl(somar(abertas.map((d) => d.restante)))}</p>
+                  <p className="text-xs text-muted-foreground">{abertas.length} em aberto · {neg.length} negativada(s)</p>
+                </>
+              )
+            })()}
+            <Link to="/dividas" className="mt-3 inline-block text-sm underline underline-offset-4">Ver dívidas e ofertas</Link>
           </CardContent>
         </Card>
 

@@ -3,12 +3,12 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Trash2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useWallet } from '@/contexts/WalletContext'
-import { useCategorias, useSaldos } from '@/lib/queries'
+import { useCategorias, useDividas, useSaldos } from '@/lib/queries'
 import { Button } from '@/components/ui/button'
 import { DialogContent } from '@/components/ui/dialog'
 import { Field, Input, Select } from '@/components/ui/input'
 import { Erro } from '@/components/common'
-import { cn, hoje, msgErro, parseBRL } from '@/lib/utils'
+import { brl, cn, hoje, msgErro, parseBRL } from '@/lib/utils'
 import type { Recorrencia } from '@/lib/types'
 
 export default function FixaForm({ inicial, onClose }: { inicial: Partial<Recorrencia>; onClose: () => void }) {
@@ -16,6 +16,7 @@ export default function FixaForm({ inicial, onClose }: { inicial: Partial<Recorr
   const qc = useQueryClient()
   const cats = useCategorias()
   const saldos = useSaldos()
+  const dividas = useDividas()
   const novo = !inicial.id
   const [f, setF] = useState({
     tipo: (inicial.tipo ?? 'despesa') as 'despesa' | 'receita',
@@ -27,10 +28,13 @@ export default function FixaForm({ inicial, onClose }: { inicial: Partial<Recorr
     conta_id: inicial.conta_id ?? '',
     ativa: inicial.ativa ?? true,
     observacao: inicial.observacao ?? '',
+    divida_id: inicial.divida_id ?? '',
   })
   const [msg, setMsg] = useState('')
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }))
   const contas = (saldos.data ?? []).filter((c) => !c.arquivada || c.conta_id === inicial.conta_id)
+  const dividasOpcoes = (dividas.data ?? []).filter((d) =>
+    d.id === inicial.divida_id || (d.tipo === (f.tipo === 'receita' ? 'a_receber' : 'a_pagar') && d.status !== 'cancelada' && d.restante > 0.004))
   const categorias = (cats.data ?? []).filter((c) => c.tipo === f.tipo && !c.arquivada)
 
   const salvar = useMutation({
@@ -47,6 +51,7 @@ export default function FixaForm({ inicial, onClose }: { inicial: Partial<Recorr
       const corpo = {
         descricao: f.descricao.trim(), valor, dia_mes: dia, parcelas_restantes: parc, categoria_id: f.categoria_id,
         conta_id: f.conta_id, ativa: f.ativa, observacao: f.observacao.trim() || null,
+        divida_id: f.divida_id || null,
       }
       const q = novo
         ? supabase.from('recorrencias').insert({ ...corpo, carteira_id: atual!.id, tipo: f.tipo })
@@ -94,6 +99,14 @@ export default function FixaForm({ inicial, onClose }: { inicial: Partial<Recorr
             {contas.map((c) => <option key={c.conta_id} value={c.conta_id}>{c.nome}</option>)}
           </Select>
         </Field>
+        {dividasOpcoes.length > 0 && (
+          <Field label="Abate qual dívida? (opcional)">
+            <Select value={f.divida_id} onChange={(e) => set('divida_id', e.target.value)}>
+              <option value="">Nenhuma</option>
+              {dividasOpcoes.map((d) => <option key={d.id} value={d.id}>{d.credor} · em aberto {brl(d.restante)}</option>)}
+            </Select>
+          </Field>
+        )}
         <Field label="Parcelas restantes (vazio = sem fim)"><Input inputMode="numeric" value={f.parcelas} onChange={(e) => set('parcelas', e.target.value)} /></Field>
         <label className="flex min-h-[2.75rem] items-center gap-3 text-sm">
           <input type="checkbox" className="h-5 w-5" checked={f.ativa} onChange={(e) => set('ativa', e.target.checked)} /> Ativa (gera lançamento todo mês)

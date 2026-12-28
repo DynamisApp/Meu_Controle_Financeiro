@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ChevronRight, LogOut, Settings, Tags, Users } from 'lucide-react'
+import { ChevronRight, LogOut, Scale, Settings, Tags, Users } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { Card } from '@/components/ui/card'
 import { PageHeader } from '@/components/common'
@@ -9,6 +9,7 @@ export default function Mais() {
   const { signOut, user } = useAuth()
   const convites = useConvitesRecebidos()
   const itens = [
+    { to: '/dividas', rotulo: 'Dívidas e valores a receber', icone: Scale },
     { to: '/categorias', rotulo: 'Categorias', icone: Tags },
     { to: '/pessoas', rotulo: 'Pessoas e compartilhamento', icone: Users, extra: convites.data?.length ? `${convites.data.length} convite(s)` : '' },
     { to: '/ajustes', rotulo: 'Ajustes', icone: Settings },

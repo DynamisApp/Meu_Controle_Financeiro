@@ -74,6 +74,17 @@ beforeEach(() => {
       { id: 'r1', carteira_id: 'w1', tipo: 'despesa', descricao: 'Aluguel', valor: 1200, categoria_id: 'c1', conta_id: 'a1', cartao_id: null, dia_mes: 15, parcelas_restantes: null, ativa: true, observacao: null },
       { id: 'r2', carteira_id: 'w1', tipo: 'despesa', descricao: 'Cartão Karine', valor: 111.8, categoria_id: 'c1', conta_id: 'a1', cartao_id: null, dia_mes: 5, parcelas_restantes: 4, ativa: true, observacao: null },
     ],
+    v_dividas: [
+      { id: 'd1', carteira_id: 'w1', tipo: 'a_pagar', credor: 'Banco Teste', descricao: 'Oferta de 62%', valor_original: 1655.23, valor_acordado: null, negativada: false, data_origem: null, prazo_oferta: hoje(), prioridade: 1, status: 'ativa', observacao: null, valor_devido: 1655.23, pago: 0, restante: 1655.23, desconto_obtido: 0 },
+      { id: 'd2', carteira_id: 'w1', tipo: 'a_pagar', credor: 'Cagece', descricao: 'Dívida antiga', valor_original: 276.26, valor_acordado: null, negativada: true, data_origem: '2025-02-28', prazo_oferta: null, prioridade: 4, status: 'ativa', observacao: null, valor_devido: 276.26, pago: 0, restante: 276.26, desconto_obtido: 0 },
+      { id: 'd3', carteira_id: 'w1', tipo: 'a_receber', credor: 'Ekos', descricao: 'Valor que a empresa deve', valor_original: 24562, valor_acordado: null, negativada: false, data_origem: null, prazo_oferta: null, prioridade: null, status: 'ativa', observacao: null, valor_devido: 24562, pago: 0, restante: 24562, desconto_obtido: 0 },
+      { id: 'd4', carteira_id: 'w1', tipo: 'a_pagar', credor: 'Lucia', descricao: 'Perfumes', valor_original: 515, valor_acordado: null, negativada: false, data_origem: null, prazo_oferta: null, prioridade: null, status: 'ativa', observacao: null, valor_devido: 515, pago: 515, restante: 0, desconto_obtido: 0 },
+    ],
+    dividas_ofertas: [
+      { id: 'o1', carteira_id: 'w1', divida_id: 'd1', parcelas: 1, valor_parcela: 628.99 },
+      { id: 'o2', carteira_id: 'w1', divida_id: 'd1', parcelas: 3, valor_parcela: 275.87 },
+      { id: 'o3', carteira_id: 'w1', divida_id: 'd1', parcelas: 12, valor_parcela: 115.87 },
+    ],
     perfis: [{ user_id: 'u1', nome: 'Filipe', tema: 'sistema' }],
     convites: [],
   }
@@ -82,6 +93,7 @@ beforeEach(() => {
     convites_recebidos: [],
     gerar_recorrencias: 0,
     importar_disponivel: 16,
+    importar_dividas_disponivel: true,
   }
 })
 
@@ -182,6 +194,46 @@ describe('MeuControle (interface com banco simulado)', () => {
     fx.tabelas.membros = [{ carteira_id: 'w1', papel: 'leitor', user_id: 'u1' }]
     montar('/fixas')
     expect(await screen.findByText('Aluguel')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Nova/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Importar/ })).toBeNull()
+  })
+
+  it('Dívidas: totais, negativadas, economia à vista e abas', async () => {
+    montar('/dividas')
+    expect(await screen.findByText('Banco Teste')).toBeInTheDocument()
+    expect(screen.getAllByText(/1\.931,49/).length).toBeGreaterThan(0) // 1655,23 + 276,26
+    expect(screen.getByText('negativada')).toBeInTheDocument()
+    expect(screen.getByText(/À vista R\$\s?628,99 · economiza R\$\s?1\.026,24/)).toBeInTheDocument()
+    expect(screen.queryByText('Ekos')).toBeNull() // está na aba "A receber"
+    fireEvent.click(screen.getByRole('tab', { name: 'A receber' }))
+    expect(await screen.findByText('Ekos')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: 'Quitadas' }))
+    expect(await screen.findByText('Lucia')).toBeInTheDocument()
+  })
+
+  it('Dívidas: comparador de ofertas mostra total, economia e custo de parcelar', async () => {
+    montar('/dividas')
+    await screen.findByText('Banco Teste')
+    fireEvent.click(screen.getByRole('button', { name: /Ofertas \(3\)/ }))
+    expect(await screen.findByText('Ofertas: Banco Teste')).toBeInTheDocument()
+    expect(screen.getByText('menor total')).toBeInTheDocument()
+    const linha = screen.getByText(/3x de R\$\s?275,87/).closest('tr') as HTMLElement
+    expect(within(linha).getByText(/15,\d% ao mês/)).toBeInTheDocument()
+    expect(within(linha).getByText(/\+R\$\s?198,62 que à vista/)).toBeInTheDocument()
+  })
+
+  it('Dívidas: oferece importar para quem pode, e leitor só consulta', async () => {
+    montar('/dividas')
+    expect(await screen.findByRole('button', { name: /Importar do rascunho/ })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /Pagar/ }).length).toBeGreaterThan(0)
+  })
+
+  it('Dívidas: leitor não vê pagar, editar, nova nem importar', async () => {
+    fx.tabelas.membros = [{ carteira_id: 'w1', papel: 'leitor', user_id: 'u1' }]
+    montar('/dividas')
+    expect(await screen.findByText('Banco Teste')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Pagar$/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Editar/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /Nova/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /Importar/ })).toBeNull()
   })

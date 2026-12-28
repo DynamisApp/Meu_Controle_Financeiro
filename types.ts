@@ -20,7 +20,7 @@ export interface Transacao {
   mes: string; status: StatusTransacao; data_efetivacao: string | null; categoria_id: string | null
   conta_id: string | null; conta_destino_id: string | null; cartao_id: string | null
   fatura_id: string | null; parcelamento_id: string | null; parcela_num: number | null
-  parcela_total: number | null; recorrencia_id: string | null; observacao: string | null
+  parcela_total: number | null; recorrencia_id: string | null; observacao: string | null; divida_id?: string | null
 }
 export interface ResumoMensal {
   carteira_id: string; mes: string; receitas_efetivadas: number; receitas_pendentes: number
@@ -29,7 +29,7 @@ export interface ResumoMensal {
 export interface Recorrencia {
   id: string; carteira_id: string; tipo: 'receita' | 'despesa'; descricao: string; valor: number
   categoria_id: string | null; conta_id: string | null; cartao_id: string | null; dia_mes: number
-  parcelas_restantes: number | null; ativa: boolean; observacao: string | null
+  parcelas_restantes: number | null; ativa: boolean; observacao: string | null; divida_id?: string | null
 }
 export interface Convite {
   id: string; carteira_id: string; email: string; papel: Papel; status: string; created_at: string; expira_em: string
@@ -43,3 +43,11 @@ export const TIPOS_CONTA: Record<string, string> = {
   corrente: 'Conta corrente', poupanca: 'Poupança', dinheiro: 'Dinheiro', carteira_digital: 'Carteira digital',
   beneficio: 'Benefício (vale)', investimento: 'Investimento',
 }
+
+export interface DividaView {
+  id: string; carteira_id: string; tipo: 'a_pagar' | 'a_receber'; credor: string; descricao: string | null
+  valor_original: number; valor_acordado: number | null; negativada: boolean; data_origem: string | null
+  prazo_oferta: string | null; prioridade: number | null; status: 'ativa' | 'negociada' | 'cancelada'
+  observacao: string | null; valor_devido: number; pago: number; restante: number; desconto_obtido: number
+}
+export interface Oferta { id: string; carteira_id: string; divida_id: string; parcelas: number; valor_parcela: number }
