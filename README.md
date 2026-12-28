@@ -3,7 +3,7 @@
 Aplicativo web (funciona como app no celular) para controlar finanças sozinho ou em grupo.
 Stack: React, Vite, TypeScript, Tailwind CSS, componentes no estilo shadcn/ui (Radix), Lucide, Recharts, Supabase (PostgreSQL, Auth, RLS) e Vercel.
 
-## Estado do projeto (Etapa 3 de 7)
+## Estado do projeto (Etapa 4 de 7)
 
 | Módulo | Situação |
 |---|---|
@@ -14,10 +14,11 @@ Stack: React, Vite, TypeScript, Tailwind CSS, componentes no estilo shadcn/ui (R
 | Lançamentos de receitas, despesas e transferências | Pronto (criar, editar, excluir, efetivar, filtros, busca global) |
 | Contas bancárias | Pronto (individuais ou compartilhadas, saldo calculado pelo banco) |
 | Configurações | Pronto (tema, perfil, nome da carteira) |
-| Cartões, faturas, parcelamentos | Banco pronto e testado; telas na Etapa 4 |
+| Cartões, faturas, parcelamentos | Banco pronto e testado; telas só se o casal passar a usar cartão |
 | Categorias (criar, renomear, arquivar, excluir) | Pronto |
 | Contas fixas e parcelas (recorrências) | Pronto: geração automática do mês como pendentes, confirmação com valor real, baixa de parcelas, importação do rascunho anterior |
-| Dívidas, metas, investimentos, patrimônio | Etapa 5 |
+| Dívidas e valores a receber | Pronto: ofertas de desconto com custo de parcelar, acordo, pagamentos que abatem o saldo, importação do rascunho |
+| Metas e planejamento, investimentos, patrimônio | Etapa 5 |
 | Relatórios, notificações | Etapa 6 |
 
 ## Rodar no computador (opcional)
@@ -49,6 +50,15 @@ Toda alteração enviada ao GitHub é publicada automaticamente.
 - Ao abrir o app (uma vez por mês e carteira), as contas ativas viram lançamentos **pendentes** do mês. Também dá para usar **Gerar este mês**. Nunca duplica.
 - Você só **confirma**: informa o valor real e a data. As parcelas restantes caem sozinhas e a conta se encerra ao chegar a zero.
 - Se desfizer uma confirmação, a parcela volta.
+
+## Dívidas: como funciona
+
+- Cada dívida tem credor, valor original, valor acordado (se houver), prioridade, se está negativada e o prazo da oferta. Também serve para **valores a receber** (aba “A receber”), que ficam fora do orçamento até entrarem.
+- **Ofertas**: cadastre as opções do credor (à vista, 3x, 12x…). O app mostra total, desconto, economia e **quanto custa por mês parcelar em vez de pagar à vista** (taxa implícita). Aceitar uma oferta fixa o valor acordado e, se escolher uma conta, cria as parcelas como pendentes.
+- **Pagamentos** abatem o saldo: use “Pagar” (avulso) ou confirme as parcelas pendentes. O banco recusa pagar mais que o saldo e recusa vincular um tipo errado (despesa em dívida a receber).
+- **Contas fixas e lançamentos podem abater uma dívida**: no formulário, escolha “Abate qual dívida?”. Ao confirmar a parcela, o saldo da dívida cai sozinho.
+- O saldo da dívida soma todos os pagamentos, mesmo os feitos de contas individuais de outra pessoa (só o total aparece, nunca o lançamento).
+- O botão “Importar do rascunho” traz as dívidas e ofertas informadas em novembro; confira valores e prazos.
 
 ## Primeiro acesso
 
@@ -99,8 +109,8 @@ Contas e cartões **individuais** só aparecem para o dono, inclusive para admin
 
 ## Testes
 
-- Banco: 30 verificações da base mais 12 da importação e geração de contas fixas, executadas no Supabase com usuários simulados (isolamento, papéis, parcelamento, fatura, transferência, recorrência, histórico). A simulação foi desfeita ao final.
-- Interface: `npm test` (19 testes) renderiza as telas com um banco simulado e confere números, permissões e navegação.
+- Banco: 30 verificações da base mais 12 da importação e geração de contas fixas e 23 do módulo de dívidas, executadas no Supabase com usuários simulados (isolamento, papéis, parcelamento, fatura, transferência, recorrência, histórico). A simulação foi desfeita ao final.
+- Interface: `npm test` (27 testes) renderiza as telas com um banco simulado e confere números, permissões e navegação.
 - Ainda não coberto: teste automatizado da interface contra o banco real. Faça o roteiro manual abaixo após publicar.
 
 ### Roteiro manual após publicar
