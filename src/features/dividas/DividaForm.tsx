@@ -5,9 +5,9 @@ import { supabase } from '@/lib/supabase'
 import { useWallet } from '@/contexts/WalletContext'
 import { Button } from '@/components/ui/button'
 import { DialogContent } from '@/components/ui/dialog'
-import { Field, Input, Select } from '@/components/ui/input'
+import { Field, Input, MoneyInput, Select } from '@/components/ui/input'
 import { Erro } from '@/components/common'
-import { cn, msgErro, parseBRL } from '@/lib/utils'
+import { cn, fmtMoeda, msgErro, parseBRL } from '@/lib/utils'
 import type { DividaView } from '@/lib/types'
 
 export default function DividaForm({ inicial, onClose }: { inicial: Partial<DividaView>; onClose: () => void }) {
@@ -18,8 +18,8 @@ export default function DividaForm({ inicial, onClose }: { inicial: Partial<Divi
     tipo: (inicial.tipo ?? 'a_pagar') as 'a_pagar' | 'a_receber',
     credor: inicial.credor ?? '',
     descricao: inicial.descricao ?? '',
-    valor: inicial.valor_original != null ? String(inicial.valor_original).replace('.', ',') : '',
-    acordado: inicial.valor_acordado != null ? String(inicial.valor_acordado).replace('.', ',') : '',
+    valor: inicial.valor_original != null ? fmtMoeda(inicial.valor_original) : '',
+    acordado: inicial.valor_acordado != null ? fmtMoeda(inicial.valor_acordado) : '',
     negativada: inicial.negativada ?? false,
     origem: inicial.data_origem ?? '',
     prazo: inicial.prazo_oferta ?? '',
@@ -73,8 +73,8 @@ export default function DividaForm({ inicial, onClose }: { inicial: Partial<Divi
         <Field label={f.tipo === 'a_pagar' ? 'Credor' : 'Quem deve'}><Input value={f.credor} onChange={(e) => set('credor', e.target.value)} maxLength={120} required /></Field>
         <Field label="Descrição (opcional)"><Input value={f.descricao} onChange={(e) => set('descricao', e.target.value)} /></Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Valor original (R$)"><Input inputMode="decimal" value={f.valor} onChange={(e) => set('valor', e.target.value)} required /></Field>
-          <Field label="Valor acordado (R$)"><Input inputMode="decimal" value={f.acordado} onChange={(e) => set('acordado', e.target.value)} placeholder="se houver acordo" /></Field>
+          <Field label="Valor original (R$)"><MoneyInput value={f.valor} onChange={(v) => set('valor', v)} required /></Field>
+          <Field label="Valor acordado (R$)"><MoneyInput value={f.acordado} onChange={(v) => set('acordado', v)} placeholder="se houver acordo" /></Field>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Vencimento original"><Input type="date" value={f.origem} onChange={(e) => set('origem', e.target.value)} /></Field>

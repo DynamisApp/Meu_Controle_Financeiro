@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { cn } from '@/lib/utils'
+import { cn, fmtMoeda, mascararMoeda, parseBRL } from '@/lib/utils'
 
 const base =
   'flex h-11 w-full rounded-md border bg-background px-3 text-base sm:h-10 sm:text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50'
@@ -8,6 +8,31 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
   ({ className, ...p }, ref) => <input ref={ref} className={cn(base, className)} {...p} />
 )
 Input.displayName = 'Input'
+
+/** Campo de valor em reais com máscara: digite só números (1000 vira 10,00; 100000 vira 1.000,00). */
+export const MoneyInput = React.forwardRef<
+  HTMLInputElement,
+  Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'type' | 'inputMode'> & { value: string; onChange: (v: string) => void }
+>(({ value, onChange, className, placeholder = '0,00', ...p }, ref) => (
+  <input
+    ref={ref}
+    inputMode="numeric"
+    autoComplete="off"
+    className={cn(base, 'tabular-nums', className)}
+    placeholder={placeholder}
+    value={value}
+    onChange={(e) => onChange(mascararMoeda(e.target.value))}
+    onPaste={(e) => {
+      const n = parseBRL(e.clipboardData.getData('text'))
+      if (!Number.isNaN(n) && n >= 0) {
+        e.preventDefault()
+        onChange(fmtMoeda(n))
+      }
+    }}
+    {...p}
+  />
+))
+MoneyInput.displayName = 'MoneyInput'
 
 export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(
   ({ className, ...p }, ref) => <select ref={ref} className={cn(base, 'pr-8', className)} {...p} />

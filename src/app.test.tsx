@@ -189,7 +189,7 @@ describe('MeuControle (interface com banco simulado)', () => {
     const botao = await screen.findByRole('button', { name: /Efetivar Mercado do mês/ })
     fireEvent.click(botao)
     expect(await screen.findByText('Confirmar pagamento', { selector: 'h2' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Valor real (R$)')).toHaveValue('80')
+    expect(screen.getByLabelText('Valor real (R$)')).toHaveValue('80,00')
   })
 
   it('Leitor não vê criar conta fixa nem gerar mês', async () => {
@@ -279,5 +279,15 @@ describe('MeuControle (interface com banco simulado)', () => {
     fireEvent.click(within(dialogo).getByRole('radio', { name: 'Receita' }))
     expect(within(dialogo).getByText('Data prevista')).toBeInTheDocument()
     expect(within(dialogo).getByText(/Já foi recebida/)).toBeInTheDocument()
+  })
+
+  it('Campo de valor aplica a máscara: digitar 100000 mostra 1.000,00', async () => {
+    montar('/lancamentos?novo=1')
+    const dialogo = await screen.findByRole('dialog')
+    const campo = within(dialogo).getByLabelText('Valor (R$)') as HTMLInputElement
+    fireEvent.change(campo, { target: { value: '100000' } })
+    expect(campo).toHaveValue('1.000,00')
+    fireEvent.change(campo, { target: { value: '1.000,005' } })
+    expect(campo).toHaveValue('10.000,05')
   })
 })

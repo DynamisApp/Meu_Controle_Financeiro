@@ -4,10 +4,10 @@ import { supabase } from '@/lib/supabase'
 import { useSaldos } from '@/lib/queries'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { Field, Input, Select } from '@/components/ui/input'
+import { Field, Input, MoneyInput, Select } from '@/components/ui/input'
 import { Erro } from '@/components/common'
 import ConfirmarPagamento from '@/components/ConfirmarPagamento'
-import { brl, fmtData, hoje, msgErro, parseBRL } from '@/lib/utils'
+import { brl, fmtData, fmtMoeda, hoje, msgErro, parseBRL } from '@/lib/utils'
 import type { DividaView, Transacao } from '@/lib/types'
 
 export default function PagamentoDialog({ divida, onClose }: { divida: DividaView; onClose: () => void }) {
@@ -16,7 +16,7 @@ export default function PagamentoDialog({ divida, onClose }: { divida: DividaVie
   const entrada = divida.tipo === 'a_receber'
   const contas = (saldos.data ?? []).filter((c) => !c.arquivada)
   const [conta, setConta] = useState('')
-  const [valor, setValor] = useState(String(divida.restante).replace('.', ','))
+  const [valor, setValor] = useState(fmtMoeda(divida.restante))
   const [data, setData] = useState(hoje())
   const [msg, setMsg] = useState('')
   const [confirmar, setConfirmar] = useState<Transacao | null>(null)
@@ -69,7 +69,7 @@ export default function PagamentoDialog({ divida, onClose }: { divida: DividaVie
             </Select>
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Valor (R$)"><Input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} /></Field>
+            <Field label="Valor (R$)"><MoneyInput value={valor} onChange={setValor} /></Field>
             <Field label="Data"><Input type="date" value={data} onChange={(e) => setData(e.target.value)} /></Field>
           </div>
           <Erro>{msg}</Erro>

@@ -9,10 +9,10 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { Field, Input, Select } from '@/components/ui/input'
+import { Field, Input, MoneyInput, Select } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Erro, PageHeader, Vazio } from '@/components/common'
-import { brl, hoje, msgErro, parseBRL, somar } from '@/lib/utils'
+import { brl, fmtMoeda, hoje, msgErro, parseBRL, somar } from '@/lib/utils'
 import { TIPOS_CONTA, type Conta } from '@/lib/types'
 
 export default function Contas() {
@@ -133,7 +133,8 @@ function ContaForm({ inicial, onClose }: { inicial: Partial<Conta>; onClose: () 
     nome: inicial.nome ?? '',
     tipo: inicial.tipo ?? 'corrente',
     instituicao: inicial.instituicao ?? '',
-    saldo: inicial.saldo_inicial != null ? String(inicial.saldo_inicial).replace('.', ',') : '0',
+    saldo: inicial.saldo_inicial != null ? fmtMoeda(Math.abs(inicial.saldo_inicial)) : '0,00',
+    negativo: (inicial.saldo_inicial ?? 0) < 0,
     data: inicial.data_saldo_inicial ?? hoje(),
     visibilidade: inicial.visibilidade ?? (ehAdmin ? 'compartilhada' : 'privada'),
   })
@@ -142,7 +143,8 @@ function ContaForm({ inicial, onClose }: { inicial: Partial<Conta>; onClose: () 
 
   const salvar = useMutation({
     mutationFn: async () => {
-      const saldo = parseBRL(f.saldo)
+      const abs = parseBRL(f.saldo)
+      const saldo = f.negativo && abs > 0 ? -abs : abs
       if (!f.nome.trim()) throw new Error('Informe o nome da conta.')
       if (Number.isNaN(saldo)) throw new Error('Saldo inicial inválido.')
       const base = { nome: f.nome.trim(), tipo: f.tipo, instituicao: f.instituicao.trim() || null, saldo_inicial: saldo, data_saldo_inicial: f.data }
@@ -169,7 +171,7 @@ function ContaForm({ inicial, onClose }: { inicial: Partial<Conta>; onClose: () 
           <Field label="Instituição"><Input value={f.instituicao} onChange={(e) => set('instituicao', e.target.value)} /></Field>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Saldo inicial (R$)"><Input inputMode="decimal" value={f.saldo} onChange={(e) => set('saldo', e.target.value)} /></Field>
+          <Field label="Saldo inicial (R$)"><MoneyInput value={f.saldo} onChange={(v) => set('saldo', v)} /></Field>
           <Field label="Em"><Input type="date" value={f.data} onChange={(e) => set('data', e.target.value)} /></Field>
         </div>
         {novo && (
@@ -180,6 +182,9 @@ function ContaForm({ inicial, onClose }: { inicial: Partial<Conta>; onClose: () 
             </Select>
           </Field>
         )}
+        <label className="flex min-h-[2.75rem] items-center gap-3 text-sm">
+          <input type="checkbox" className="h-5 w-5" checked={f.negativo} onChange={(e) => setF((p) => ({ ...p, negativo: e.target.checked }))} /> Saldo negativo (conta no vermelho)
+        </label>
         <p className="text-xs text-muted-foreground">O saldo considera apenas lançamentos efetivados a partir da data do saldo inicial.</p>
         <Erro>{msg}</Erro>
         <Button disabled={salvar.isPending}>{salvar.isPending ? 'Salvando…' : 'Salvar'}</Button>

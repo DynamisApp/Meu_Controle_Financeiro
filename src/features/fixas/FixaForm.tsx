@@ -6,9 +6,9 @@ import { useWallet } from '@/contexts/WalletContext'
 import { useCategorias, useDividas, useSaldos } from '@/lib/queries'
 import { Button } from '@/components/ui/button'
 import { DialogContent } from '@/components/ui/dialog'
-import { Field, Input, Select } from '@/components/ui/input'
+import { Field, Input, MoneyInput, Select } from '@/components/ui/input'
 import { Erro } from '@/components/common'
-import { brl, cn, hoje, msgErro, parseBRL } from '@/lib/utils'
+import { brl, cn, fmtMoeda, hoje, msgErro, parseBRL } from '@/lib/utils'
 import type { Recorrencia } from '@/lib/types'
 
 export default function FixaForm({ inicial, onClose }: { inicial: Partial<Recorrencia>; onClose: () => void }) {
@@ -21,7 +21,7 @@ export default function FixaForm({ inicial, onClose }: { inicial: Partial<Recorr
   const [f, setF] = useState({
     tipo: (inicial.tipo ?? 'despesa') as 'despesa' | 'receita',
     descricao: inicial.descricao ?? '',
-    valor: inicial.valor != null ? String(inicial.valor).replace('.', ',') : '',
+    valor: inicial.valor != null ? fmtMoeda(inicial.valor) : '',
     dia: inicial.dia_mes != null ? String(inicial.dia_mes) : '',
     parcelas: inicial.parcelas_restantes != null ? String(inicial.parcelas_restantes) : '',
     categoria_id: inicial.categoria_id ?? '',
@@ -84,7 +84,7 @@ export default function FixaForm({ inicial, onClose }: { inicial: Partial<Recorr
         )}
         <Field label="Descrição"><Input value={f.descricao} onChange={(e) => set('descricao', e.target.value)} maxLength={200} required /></Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Valor (R$)"><Input inputMode="decimal" value={f.valor} onChange={(e) => set('valor', e.target.value)} required /></Field>
+          <Field label="Valor (R$)"><MoneyInput value={f.valor} onChange={(v) => set('valor', v)} required /></Field>
           <Field label="Dia do vencimento"><Input inputMode="numeric" value={f.dia} onChange={(e) => set('dia', e.target.value)} placeholder="1 a 31 (vazio = 10)" /></Field>
         </div>
         <Field label="Categoria">

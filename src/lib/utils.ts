@@ -40,6 +40,20 @@ export function parseBRL(s: string): number {
   return Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN
 }
 
+/** Formata número como moeda sem símbolo: 1000 -> "1.000,00". */
+export function fmtMoeda(n: number): string {
+  return Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
+
+/** Máscara de digitação: só dígitos; os dois últimos são os centavos. "100000" -> "1.000,00". */
+export function mascararMoeda(raw: string): string {
+  const digitos = raw.replace(/\D/g, '').slice(0, 11)
+  if (!digitos) return ''
+  const p = digitos.padStart(3, '0')
+  const inteiro = (p.slice(0, -2).replace(/^0+/, '') || '0').replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+  return `${inteiro},${p.slice(-2)}`
+}
+
 /** Soma em centavos para evitar erro de ponto flutuante. */
 export function somar(valores: Array<number | null | undefined>): number {
   return valores.reduce<number>((acc, v) => acc + Math.round(Number(v ?? 0) * 100), 0) / 100

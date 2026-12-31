@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addMes, brl, mesDe, msgErro, parseBRL, rotuloMes, somar } from './utils'
+import { addMes, brl, fmtMoeda, mascararMoeda, mesDe, msgErro, parseBRL, rotuloMes, somar } from './utils'
 
 describe('parseBRL', () => {
   it('aceita formatos brasileiros e simples', () => {
@@ -42,5 +42,27 @@ describe('formatação', () => {
   it('traduz erros comuns do banco', () => {
     expect(msgErro({ message: 'new row violates row-level security policy' })).toMatch(/permissão/)
     expect(msgErro({ message: 'violates foreign key constraint' })).toMatch(/Arquive/)
+  })
+})
+
+describe('máscara de valor em reais', () => {
+  it('digitar só números forma 1.000,00 sem ponto nem vírgula', () => {
+    expect(mascararMoeda('1')).toBe('0,01')
+    expect(mascararMoeda('15')).toBe('0,15')
+    expect(mascararMoeda('100')).toBe('1,00')
+    expect(mascararMoeda('100000')).toBe('1.000,00')
+    expect(mascararMoeda('123456789')).toBe('1.234.567,89')
+    expect(mascararMoeda('')).toBe('')
+  })
+  it('continua digitando e apagando sobre o valor já formatado', () => {
+    expect(mascararMoeda('1.000,005')).toBe('10.000,05')
+    expect(mascararMoeda('1.000,0')).toBe('100,00')
+    expect(mascararMoeda('0,0')).toBe('0,00')
+    expect(mascararMoeda('abc12')).toBe('0,12')
+  })
+  it('o valor formatado volta como número exato', () => {
+    expect(parseBRL(mascararMoeda('100050'))).toBe(1000.5)
+    expect(parseBRL(fmtMoeda(1234.5))).toBe(1234.5)
+    expect(fmtMoeda(80)).toBe('80,00')
   })
 })

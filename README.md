@@ -44,6 +44,12 @@ O app já aponta para o projeto Supabase `controle-financeiro-casal`. Para usar 
 
 Toda alteração enviada ao GitHub é publicada automaticamente.
 
+## Valores em reais
+
+- Os campos de valor têm máscara automática: digite **só números**, sem ponto nem vírgula. `1000` vira `10,00`; `100000` vira `1.000,00`. Para apagar, use a tecla de apagar normalmente.
+- Colar um valor como `1.200,50` ou `1200.50` também funciona.
+- Saldo inicial de conta no vermelho: marque “Saldo negativo”.
+
 ## Investimentos
 
 - Cadastre uma conta do tipo **Investimento** (em Contas). Ela aparece em **Investimentos**, à parte, e **não soma** no saldo disponível (nem em Contas, nem no Início).
@@ -120,7 +126,7 @@ Contas e cartões **individuais** só aparecem para o dono, inclusive para admin
 ## Testes
 
 - Banco: 30 verificações da base mais 12 da importação e geração de contas fixas e 23 do módulo de dívidas, executadas no Supabase com usuários simulados (isolamento, papéis, parcelamento, fatura, transferência, recorrência, histórico). A simulação foi desfeita ao final.
-- Interface: `npm test` (27 testes) renderiza as telas com um banco simulado e confere números, permissões e navegação.
+- Interface e cálculos: `npm test` (35 testes) renderiza as telas com um banco simulado e confere números, permissões e navegação.
 - Ainda não coberto: teste automatizado da interface contra o banco real. Faça o roteiro manual abaixo após publicar.
 
 ### Roteiro manual após publicar

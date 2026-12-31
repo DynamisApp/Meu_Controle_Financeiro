@@ -8,7 +8,7 @@ import { analisarOfertas } from '@/lib/finance'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { DialogContent } from '@/components/ui/dialog'
-import { Field, Input, Select } from '@/components/ui/input'
+import { Field, Input, MoneyInput, Select } from '@/components/ui/input'
 import { Erro } from '@/components/common'
 import { brl, hoje, msgErro, parseBRL } from '@/lib/utils'
 import type { DividaView, Oferta } from '@/lib/types'
@@ -109,7 +109,7 @@ export default function OfertasDialog({ divida, ofertas, onClose }: { divida: Di
             <p className="mb-2 text-sm font-medium">Adicionar oferta</p>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Parcelas (1 = à vista)"><Input inputMode="numeric" value={np} onChange={(e) => setNp(e.target.value)} /></Field>
-              <Field label="Valor da parcela (R$)"><Input inputMode="decimal" value={vp} onChange={(e) => setVp(e.target.value)} /></Field>
+              <Field label="Valor da parcela (R$)"><MoneyInput value={vp} onChange={setVp} /></Field>
             </div>
             <Button className="mt-3" variant="outline" disabled={adicionar.isPending} onClick={() => { setMsg(''); adicionar.mutate() }}>Adicionar</Button>
           </div>

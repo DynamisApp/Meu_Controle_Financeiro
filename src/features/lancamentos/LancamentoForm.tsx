@@ -6,9 +6,9 @@ import { useWallet } from '@/contexts/WalletContext'
 import { useCategorias, useDividas, useSaldos } from '@/lib/queries'
 import { Button } from '@/components/ui/button'
 import { DialogContent } from '@/components/ui/dialog'
-import { Field, Input, Select } from '@/components/ui/input'
+import { Field, Input, MoneyInput, Select } from '@/components/ui/input'
 import { Erro } from '@/components/common'
-import { brl, cn, hoje, msgErro, parseBRL } from '@/lib/utils'
+import { brl, cn, fmtMoeda, hoje, msgErro, parseBRL } from '@/lib/utils'
 import type { Transacao, TipoTransacao } from '@/lib/types'
 
 type TipoForm = 'despesa' | 'receita' | 'transferencia'
@@ -26,7 +26,7 @@ export default function LancamentoForm({ inicial, onClose }: { inicial: Partial<
   const [f, setF] = useState({
     tipo: ((inicial.tipo as TipoTransacao | undefined) === 'receita' || inicial.tipo === 'transferencia' ? inicial.tipo : 'despesa') as TipoForm,
     descricao: inicial.descricao ?? '',
-    valor: inicial.valor != null ? String(inicial.valor).replace('.', ',') : '',
+    valor: inicial.valor != null ? fmtMoeda(inicial.valor) : '',
     data: inicial.data ?? hoje(),
     categoria_id: inicial.categoria_id ?? '',
     conta_id: inicial.conta_id ?? '',
@@ -99,7 +99,7 @@ export default function LancamentoForm({ inicial, onClose }: { inicial: Partial<
         </div>
         <Field label="Descrição"><Input value={f.descricao} onChange={(e) => set('descricao', e.target.value)} maxLength={200} required /></Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Valor (R$)"><Input inputMode="decimal" placeholder="0,00" value={f.valor} onChange={(e) => set('valor', e.target.value)} required /></Field>
+          <Field label="Valor (R$)"><MoneyInput value={f.valor} onChange={(v) => set('valor', v)} required /></Field>
           <Field label={f.tipo === 'receita' ? 'Data prevista' : f.tipo === 'transferencia' ? 'Data da transferência' : 'Vencimento / data'}><Input type="date" value={f.data} onChange={(e) => set('data', e.target.value)} required /></Field>
         </div>
         {f.tipo !== 'transferencia' && (
