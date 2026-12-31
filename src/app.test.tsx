@@ -63,8 +63,8 @@ beforeEach(() => {
       { id: 'c1', carteira_id: 'w1', nome: 'Alimentação', tipo: 'despesa', arquivada: false },
       { id: 'c2', carteira_id: 'w1', nome: 'Salário', tipo: 'receita', arquivada: false },
     ],
-    contas: [{ id: 'a1', carteira_id: 'w1', nome: 'Banco', tipo: 'corrente', instituicao: 'Inter', saldo_inicial: 100, data_saldo_inicial: '2026-01-01', visibilidade: 'compartilhada', proprietario_id: null, arquivada: false }],
-    v_saldo_contas: [{ conta_id: 'a1', carteira_id: 'w1', nome: 'Banco', tipo: 'corrente', visibilidade: 'compartilhada', proprietario_id: null, arquivada: false, saldo_inicial: 100, saldo_atual: 1250.5, a_receber: 0, a_pagar: 80 }],
+    contas: [{ id: 'a2', carteira_id: 'w1', nome: 'Cofrinho', tipo: 'investimento', instituicao: null, saldo_inicial: 500, data_saldo_inicial: '2026-01-01', visibilidade: 'compartilhada', proprietario_id: null, arquivada: false }, { id: 'a1', carteira_id: 'w1', nome: 'Banco', tipo: 'corrente', instituicao: 'Inter', saldo_inicial: 100, data_saldo_inicial: '2026-01-01', visibilidade: 'compartilhada', proprietario_id: null, arquivada: false }],
+    v_saldo_contas: [{ conta_id: 'a2', carteira_id: 'w1', nome: 'Cofrinho', tipo: 'investimento', visibilidade: 'compartilhada', proprietario_id: null, arquivada: false, saldo_inicial: 500, saldo_atual: 500, a_receber: 0, a_pagar: 0 }, { conta_id: 'a1', carteira_id: 'w1', nome: 'Banco', tipo: 'corrente', visibilidade: 'compartilhada', proprietario_id: null, arquivada: false, saldo_inicial: 100, saldo_atual: 1250.5, a_receber: 0, a_pagar: 80 }],
     v_resumo_mensal: [{ carteira_id: 'w1', mes: mesAtual(), receitas_efetivadas: 3000, receitas_pendentes: 500, despesas_efetivadas: 1200.4, despesas_pendentes: 80 }],
     transacoes: [
       { id: 't1', carteira_id: 'w1', tipo: 'despesa', descricao: 'Mercado do mês', valor: 80, data: hoje(), mes: mesAtual(), status: 'pendente', data_efetivacao: null, categoria_id: 'c1', conta_id: 'a1', conta_destino_id: null, cartao_id: null, parcela_num: null, parcela_total: null },
@@ -100,7 +100,7 @@ beforeEach(() => {
 describe('MeuControle (interface com banco simulado)', () => {
   it('Dashboard mostra saldo, resumo do mês e pendências a partir dos dados', async () => {
     montar('/')
-    expect(await screen.findByText('Saldo nas contas')).toBeInTheDocument()
+    expect(await screen.findByText('Saldo disponível')).toBeInTheDocument()
     await waitFor(() => expect(screen.getAllByText(/1\.250,50/).length).toBeGreaterThan(0))
     expect(screen.getByText('Receitas recebidas')).toBeInTheDocument()
     expect(screen.getAllByText(/3\.000,00/).length).toBeGreaterThan(0)
@@ -129,7 +129,7 @@ describe('MeuControle (interface com banco simulado)', () => {
     montar('/contas')
     expect(await screen.findByText('Banco')).toBeInTheDocument()
     expect(screen.getAllByText(/1\.250,50/).length).toBeGreaterThan(0)
-    expect(screen.getByText('Compartilhada')).toBeInTheDocument()
+    expect(screen.getAllByText('Compartilhada').length).toBeGreaterThan(0)
     expect(screen.getByRole('button', { name: /Nova conta/ })).toBeInTheDocument()
   })
 
@@ -142,7 +142,7 @@ describe('MeuControle (interface com banco simulado)', () => {
 
   it('Navegação principal aparece (menu lateral e inferior)', async () => {
     montar('/')
-    await screen.findByText('Saldo nas contas')
+    await screen.findByText('Saldo disponível')
     const navs = screen.getAllByRole('navigation', { name: 'Principal' })
     expect(navs.length).toBe(2)
     expect(within(navs[0]).getByText('Lançamentos')).toBeInTheDocument()
@@ -156,15 +156,17 @@ describe('MeuControle (interface com banco simulado)', () => {
     expect(screen.getByRole('button', { name: 'Criar carteira' })).toBeInTheDocument()
   })
 
-  it('Contas fixas: lista, soma o mês, mostra parcelas restantes e oferece importar', async () => {
+  it('Contas fixas: lista, soma o mês, mostra parcelas e deixa escolher o mês para gerar', async () => {
     montar('/fixas')
     expect(await screen.findByText('Aluguel')).toBeInTheDocument()
     expect(screen.getByText('Cartão Karine')).toBeInTheDocument()
     expect(screen.getByText('faltam 4')).toBeInTheDocument()
     expect(screen.getAllByText(/1\.311,80/).length).toBeGreaterThan(0) // 1200 + 111,80 por mês
     expect(screen.getAllByText(/447,20/).length).toBeGreaterThan(0) // 111,80 x 4 parcelas
-    expect(await screen.findByRole('button', { name: /Importar do rascunho \(16\)/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Gerar este mês/ })).toBeInTheDocument()
+    expect(screen.getByText('Gerar as contas de um mês')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Próximo mês' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Gerar / })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Importar/ })).toBeNull()
   })
 
   it('Categorias separa despesas e receitas e permite criar para quem escreve', async () => {
@@ -190,12 +192,12 @@ describe('MeuControle (interface com banco simulado)', () => {
     expect(screen.getByLabelText('Valor real (R$)')).toHaveValue('80')
   })
 
-  it('Leitor não vê importar nem criar conta fixa', async () => {
+  it('Leitor não vê criar conta fixa nem gerar mês', async () => {
     fx.tabelas.membros = [{ carteira_id: 'w1', papel: 'leitor', user_id: 'u1' }]
     montar('/fixas')
     expect(await screen.findByText('Aluguel')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Nova/ })).toBeNull()
-    expect(screen.queryByRole('button', { name: /Importar/ })).toBeNull()
+    expect(screen.queryByText('Gerar as contas de um mês')).toBeNull()
   })
 
   it('Dívidas: totais, negativadas, economia à vista e abas', async () => {
@@ -236,5 +238,46 @@ describe('MeuControle (interface com banco simulado)', () => {
     expect(screen.queryByRole('button', { name: /Editar/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /Nova/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /Importar/ })).toBeNull()
+  })
+
+  it('Contas: investimentos ficam à parte e não somam no saldo disponível', async () => {
+    montar('/contas')
+    expect(await screen.findByText('Cofrinho')).toBeInTheDocument()
+    const disponivel = screen.getByText('Saldo disponível').closest('div') as HTMLElement
+    expect(within(disponivel).getByText(/1\.250,50/)).toBeInTheDocument() // sem os 500 do cofrinho
+    expect(within(disponivel).queryByText(/1\.750,50/)).toBeNull()
+    const invest = screen.getAllByText('Investimentos')[0].closest('div') as HTMLElement
+    expect(within(invest).getByText(/500,00/)).toBeInTheDocument()
+  })
+
+  it('Dashboard: saldo disponível não inclui investimentos', async () => {
+    montar('/')
+    await screen.findByText('Saldo disponível')
+    await waitFor(() => expect(screen.getAllByText(/1\.250,50/).length).toBeGreaterThan(0))
+    expect(screen.queryByText(/1\.750,50/)).toBeNull()
+    expect(screen.getByText(/investido R\$\s?500,00 à parte/)).toBeInTheDocument()
+  })
+
+  it('Botão + do celular abre o novo lançamento mesmo já estando em Lançamentos', async () => {
+    montar('/lancamentos')
+    await screen.findAllByText('Mercado do mês')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Novo lançamento' }))
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByText('Novo lançamento', { selector: 'h2' })).toBeInTheDocument()
+  })
+
+  it('Transferência não pede data prevista nem situação: nasce efetivada', async () => {
+    montar('/lancamentos?novo=1')
+    const dialogo = await screen.findByRole('dialog')
+    fireEvent.click(within(dialogo).getByRole('radio', { name: 'Transferência' }))
+    expect(within(dialogo).getByText('Data da transferência')).toBeInTheDocument()
+    expect(within(dialogo).queryByText(/Já foi/)).toBeNull()
+    expect(within(dialogo).queryByText('Data da efetivação')).toBeNull()
+    expect(within(dialogo).getByText('Conta de origem')).toBeInTheDocument()
+    expect(within(dialogo).getByText('Conta de destino')).toBeInTheDocument()
+    fireEvent.click(within(dialogo).getByRole('radio', { name: 'Receita' }))
+    expect(within(dialogo).getByText('Data prevista')).toBeInTheDocument()
+    expect(within(dialogo).getByText(/Já foi recebida/)).toBeInTheDocument()
   })
 })

@@ -104,7 +104,7 @@ export default function Pessoas() {
         <>
           <section aria-label="Convidar pessoa">
             <h2 className="mb-2 text-sm font-medium text-muted-foreground">Convidar pessoa</h2>
-            <form onSubmit={enviar} className="grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
+            <form onSubmit={enviar} className="grid grid-cols-1 gap-3 rounded-lg border bg-card p-4 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
               <Field label="E-mail"><Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="pessoa@email.com" /></Field>
               <Field label="Papel">
                 <Select value={papel} onChange={(e) => setPapel(e.target.value as Papel)}>

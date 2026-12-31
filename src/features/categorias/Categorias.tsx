@@ -34,7 +34,7 @@ export default function Categorias() {
       <PageHeader title="Categorias">
         {podeEscrever && <Button onClick={() => setEdit({})}><Plus className="h-4 w-4" /> Nova</Button>}
       </PageHeader>
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {grupos.map((g) => (
           <section key={g.tipo} aria-label={g.titulo}>
             <h2 className={`mb-2 text-sm font-medium ${g.tipo === 'receita' ? 'text-success' : 'text-destructive'}`}>{g.titulo}</h2>

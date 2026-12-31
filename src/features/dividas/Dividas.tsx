@@ -103,20 +103,20 @@ export default function Dividas() {
         </Vazio>
       )}
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {lista.map((d) => {
           const of = ofertasPor.get(d.id) ?? []
           const vista = of.find((o) => o.parcelas === 1)
           const pct = d.valor_devido > 0 ? Math.min(100, (d.pago / d.valor_devido) * 100) : 0
           const entrada = d.tipo === 'a_receber'
           return (
-            <Card key={d.id} className="p-4">
+            <Card key={d.id} className="min-w-0 overflow-hidden p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="truncate font-medium">{d.credor}</p>
-                  {d.descricao && <p className="text-sm text-muted-foreground">{d.descricao}</p>}
+                  <p className="break-words font-medium">{d.credor}</p>
+                  {d.descricao && <p className="break-words text-sm text-muted-foreground">{d.descricao}</p>}
                 </div>
-                <div className="text-right">
+                <div className="shrink-0 text-right">
                   <p className={cn('text-lg font-semibold tabular-nums', entrada ? '' : 'text-destructive')}>{brl(d.restante)}</p>
                   <p className="text-xs text-muted-foreground">de {brl(d.valor_devido)}</p>
                 </div>
@@ -137,7 +137,7 @@ export default function Dividas() {
                   À vista {brl(vista.valor_parcela)} · economiza {brl(Math.max(d.valor_devido - d.pago - Number(vista.valor_parcela), 0))}
                 </p>
               )}
-              {d.observacao && <p className="mt-2 text-xs italic text-muted-foreground">{d.observacao}</p>}
+              {d.observacao && <p className="mt-2 break-words text-xs italic text-muted-foreground">{d.observacao}</p>}
               <div className="mt-3 flex flex-wrap gap-1">
                 {podeEscrever && d.restante > 0.004 && (
                   <Button size="sm" variant="outline" onClick={() => setPagar(d)}><HandCoins className="h-4 w-4" /> {entrada ? 'Receber' : 'Pagar'}</Button>

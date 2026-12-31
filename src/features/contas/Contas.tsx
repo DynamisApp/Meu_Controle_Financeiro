@@ -43,7 +43,9 @@ export default function Contas() {
 
   const saldoPor = new Map((saldos.data ?? []).map((s) => [s.conta_id, s]))
   const lista = (contas.data ?? []).filter((c) => arquivadas || !c.arquivada)
-  const total = somar((saldos.data ?? []).filter((s) => !s.arquivada).map((s) => s.saldo_atual))
+  const ativas = (saldos.data ?? []).filter((s) => !s.arquivada)
+  const totalDisponivel = somar(ativas.filter((s) => s.tipo !== 'investimento').map((s) => s.saldo_atual))
+  const totalInvestido = somar(ativas.filter((s) => s.tipo === 'investimento').map((s) => s.saldo_atual))
 
   function podeMexer(c: Conta) {
     return c.visibilidade === 'compartilhada' ? ehAdmin : c.proprietario_id === user?.id && podeEscrever
@@ -58,20 +60,33 @@ export default function Contas() {
         {podeEscrever && <Button onClick={() => setEdit({})}><Plus className="h-4 w-4" /> Nova conta</Button>}
       </PageHeader>
 
-      <Card className="mb-4 p-4">
-        <p className="text-sm text-muted-foreground">Saldo total (contas que você pode ver)</p>
-        <p className="text-2xl font-semibold tabular-nums">{brl(total)}</p>
-      </Card>
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Card className="p-4">
+          <p className="text-sm text-muted-foreground">Saldo disponível</p>
+          <p className="text-2xl font-semibold tabular-nums">{brl(totalDisponivel)}</p>
+          <p className="text-xs text-muted-foreground">contas e benefícios, sem os investimentos</p>
+        </Card>
+        <Card className="p-4">
+          <p className="text-sm text-muted-foreground">Investimentos</p>
+          <p className="text-2xl font-semibold tabular-nums">{brl(totalInvestido)}</p>
+          <p className="text-xs text-muted-foreground">à parte: não entra no saldo disponível</p>
+        </Card>
+      </div>
 
       {contas.isLoading && <Skeleton className="h-24" />}
       {contas.error && <Erro>{msgErro(contas.error)}</Erro>}
       {!contas.isLoading && lista.length === 0 && <Vazio titulo="Nenhuma conta cadastrada">Crie a primeira conta para começar a lançar.</Vazio>}
 
-      <div className="grid gap-3 md:grid-cols-2">
-        {lista.map((c) => {
+      {([['Contas', lista.filter((c) => c.tipo !== 'investimento')], ['Investimentos', lista.filter((c) => c.tipo === 'investimento')]] as const).map(([titulo, itens]) => (
+        (itens.length > 0 || titulo === 'Investimentos') && (
+          <section key={titulo} className="mb-6" aria-label={titulo}>
+            <h2 className="mb-2 text-sm font-medium text-muted-foreground">{titulo}</h2>
+            {itens.length === 0 && <p className="text-sm text-muted-foreground">Cadastre uma conta do tipo <b>Investimento</b> para acompanhar o valor aplicado separado do saldo disponível. Para investir, faça uma transferência para ela.</p>}
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {itens.map((c) => {
           const s = saldoPor.get(c.id)
           return (
-            <Card key={c.id} className={c.arquivada ? 'p-4 opacity-60' : 'p-4'}>
+            <Card key={c.id} className={c.arquivada ? 'min-w-0 overflow-hidden p-4 opacity-60' : 'min-w-0 overflow-hidden p-4'}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="truncate font-medium">{c.nome}</p>
@@ -96,7 +111,10 @@ export default function Contas() {
             </Card>
           )
         })}
-      </div>
+            </div>
+          </section>
+        )
+      ))}
       <div className="mt-3"><Erro>{arquivar.error ? msgErro(arquivar.error) : excluir.error ? msgErro(excluir.error) : ''}</Erro></div>
 
       <Dialog open={!!edit} onOpenChange={(o) => !o && setEdit(null)}>

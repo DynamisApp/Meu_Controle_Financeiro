@@ -8,8 +8,8 @@ import type { StatusTransacao, TipoTransacao } from '@/lib/types'
 export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-      <div className="flex items-center gap-2">{children}</div>
+      <h1 className="min-w-0 break-words text-xl font-semibold tracking-tight">{title}</h1>
+      <div className="flex flex-wrap items-center gap-2">{children}</div>
     </div>
   )
 }

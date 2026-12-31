@@ -53,7 +53,11 @@ export default function Dashboard() {
   const recP = Number(atualResumo?.receitas_pendentes ?? 0)
   const des = Number(atualResumo?.despesas_efetivadas ?? 0)
   const desP = Number(atualResumo?.despesas_pendentes ?? 0)
-  const saldoTotal = somar((saldos.data ?? []).filter((s) => !s.arquivada).map((s) => s.saldo_atual))
+  const contasAtivas = (saldos.data ?? []).filter((s) => !s.arquivada)
+  const disponiveis = contasAtivas.filter((s) => s.tipo !== 'investimento')
+  const investimentos = contasAtivas.filter((s) => s.tipo === 'investimento')
+  const saldoTotal = somar(disponiveis.map((s) => s.saldo_atual))
+  const totalInvestido = somar(investimentos.map((s) => s.saldo_atual))
 
   const serie = useMemo(() => {
     const por = new Map((resumo.data ?? []).map((r) => [r.mes, r]))
@@ -93,8 +97,8 @@ export default function Dashboard() {
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-24" />)}</div>
       ) : (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Card><CardHeader><CardTitle>Saldo nas contas</CardTitle></CardHeader>
-            <CardContent><p className={`text-xl font-semibold tabular-nums ${saldoTotal < 0 ? 'text-destructive' : ''}`}>{brl(saldoTotal)}</p><p className="text-xs text-muted-foreground">{(saldos.data ?? []).filter((s) => !s.arquivada).length} contas</p></CardContent></Card>
+          <Card><CardHeader><CardTitle>Saldo disponível</CardTitle></CardHeader>
+            <CardContent><p className={`text-xl font-semibold tabular-nums ${saldoTotal < 0 ? 'text-destructive' : ''}`}>{brl(saldoTotal)}</p><p className="text-xs text-muted-foreground">{disponiveis.length} contas{investimentos.length ? ` · investido ${brl(totalInvestido)} à parte` : ''}</p></CardContent></Card>
           <Card><CardHeader><CardTitle>Receitas recebidas</CardTitle></CardHeader>
             <CardContent><p className="text-xl font-semibold tabular-nums text-success">{brl(rec)}</p><p className="text-xs text-muted-foreground">A receber {brl(recP)}</p></CardContent></Card>
           <Card><CardHeader><CardTitle>Despesas pagas</CardTitle></CardHeader>
@@ -105,7 +109,7 @@ export default function Dashboard() {
       )}
       <Erro>{resumo.error ? msgErro(resumo.error) : saldos.error ? msgErro(saldos.error) : ''}</Erro>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader><CardTitle>Receitas e despesas efetivadas (6 meses)</CardTitle></CardHeader>
           <CardContent>
@@ -194,15 +198,28 @@ export default function Dashboard() {
         <Card>
           <CardHeader><CardTitle>Contas</CardTitle></CardHeader>
           <CardContent>
-            {(saldos.data ?? []).filter((s) => !s.arquivada).length === 0 && <p className="py-4 text-sm text-muted-foreground">Nenhuma conta ainda. <Link to="/contas" className="underline underline-offset-4">Cadastre a primeira</Link>.</p>}
+            {disponiveis.length === 0 && <p className="py-4 text-sm text-muted-foreground">Nenhuma conta ainda. <Link to="/contas" className="underline underline-offset-4">Cadastre a primeira</Link>.</p>}
             <ul className="divide-y">
-              {(saldos.data ?? []).filter((s) => !s.arquivada).map((s) => (
-                <li key={s.conta_id} className="flex items-center justify-between py-2.5 text-sm">
-                  <span className="truncate">{s.nome}</span>
+              {disponiveis.map((s) => (
+                <li key={s.conta_id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                  <span className="min-w-0 truncate">{s.nome}</span>
                   <span className={`font-medium tabular-nums ${s.saldo_atual < 0 ? 'text-destructive' : ''}`}>{brl(s.saldo_atual)}</span>
                 </li>
               ))}
             </ul>
+            {investimentos.length > 0 && (
+              <div className="mt-3 border-t pt-3">
+                <p className="mb-1 flex items-center justify-between text-xs font-medium text-muted-foreground"><span>Investimentos (à parte)</span><span className="tabular-nums">{brl(totalInvestido)}</span></p>
+                <ul className="divide-y">
+                  {investimentos.map((s) => (
+                    <li key={s.conta_id} className="flex items-center justify-between gap-3 py-2 text-sm">
+                      <span className="min-w-0 truncate">{s.nome}</span>
+                      <span className="font-medium tabular-nums">{brl(s.saldo_atual)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>

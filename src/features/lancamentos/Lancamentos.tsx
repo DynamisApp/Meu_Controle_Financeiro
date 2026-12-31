@@ -38,11 +38,11 @@ export default function Lancamentos() {
   useEffect(() => {
     if (sp.get('novo')) {
       setEdit({})
-      sp.delete('novo')
-      setSp(sp, { replace: true })
+      const n = new URLSearchParams(sp)
+      n.delete('novo')
+      setSp(n, { replace: true })
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [sp, setSp])
 
   const lista = useQuery({
     queryKey: ['transacoes', atual?.id, mes, tipo, status, contaId, catId, q],
@@ -97,10 +97,10 @@ export default function Lancamentos() {
     <div>
       <PageHeader title="Lançamentos">
         {!q && <MonthNav mes={mes} onChange={setMes} />}
-        {podeEscrever && <Button className="hidden md:inline-flex" onClick={() => setEdit({})}><Plus className="h-4 w-4" /> Novo</Button>}
+        {podeEscrever && <Button onClick={() => setEdit({})}><Plus className="h-4 w-4" /> Novo</Button>}
       </PageHeader>
 
-      <div className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
         <form onSubmit={pesquisar} className="relative sm:col-span-2 lg:col-span-1" role="search">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input aria-label="Buscar por descrição" className="pl-9" placeholder="Buscar em todos os meses" value={busca} onChange={(e) => setBusca(e.target.value)} />
