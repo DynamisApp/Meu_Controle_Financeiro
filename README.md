@@ -44,10 +44,20 @@ O app já aponta para o projeto Supabase `controle-financeiro-casal`. Para usar 
 
 Toda alteração enviada ao GitHub é publicada automaticamente.
 
+## Investimentos
+
+- Cadastre uma conta do tipo **Investimento** (em Contas). Ela aparece em **Investimentos**, à parte, e **não soma** no saldo disponível (nem em Contas, nem no Início).
+- Para investir ou resgatar, use **Transferência** entre a conta disponível e a de investimento: não é despesa nem receita. Rendimentos entram como receita (categoria Rendimentos) na conta de investimento.
+
+## Transferências
+
+- Não têm data prevista: nascem efetivadas na data informada e movem os dois saldos na hora.
+
 ## Contas fixas: como funciona
 
 - Cadastre em **Contas fixas** (aluguel, internet, assinaturas, parcelas). Cada uma tem dia do vencimento, categoria, conta e, se for parcela, quantas faltam.
-- Ao abrir o app (uma vez por mês e carteira), as contas ativas viram lançamentos **pendentes** do mês. Também dá para usar **Gerar este mês**. Nunca duplica.
+- Ao abrir o app (uma vez por mês e carteira), as contas ativas viram lançamentos **pendentes** do mês.
+- Para outro mês, use **Gerar as contas de um mês** (escolha o mês nas setas e toque em Gerar). Vale até 12 meses à frente. Parcelas só entram nos meses em que ainda faltam, contando a partir da primeira em aberto. Nunca duplica.
 - Você só **confirma**: informa o valor real e a data. As parcelas restantes caem sozinhas e a conta se encerra ao chegar a zero.
 - Se desfizer uma confirmação, a parcela volta.
 
@@ -116,7 +126,7 @@ Contas e cartões **individuais** só aparecem para o dono, inclusive para admin
 ### Roteiro manual após publicar
 
 1. Entrar, criar carteira, criar uma conta compartilhada e uma individual.
-   Em **Contas fixas**, usar **Importar do rascunho** (traz as 16 contas do controle anterior) e conferir que aparecem como pendentes em Lançamentos.
+   Em **Contas fixas**, cadastrar as contas e conferir que aparecem como pendentes em Lançamentos; escolher outro mês e gerar.
    Confirmar uma conta pendente alterando o valor real (ex.: conta de luz) e ver o Dashboard e o saldo.
 2. Lançar uma receita efetivada e uma despesa pendente; conferir saldo e Dashboard.
 3. Efetivar a despesa; editar valor; excluir.

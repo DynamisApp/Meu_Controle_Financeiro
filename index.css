@@ -33,6 +33,6 @@
   }
   * { @apply border-border; }
   html, body, #root { min-height: 100%; }
-  body { @apply bg-background text-foreground font-sans antialiased; font-feature-settings: 'cv11', 'ss01'; }
+  body { @apply bg-background text-foreground font-sans antialiased; overflow-x: hidden; font-feature-settings: 'cv11', 'ss01'; }
   input, select, textarea, button { font-family: inherit; }
 }

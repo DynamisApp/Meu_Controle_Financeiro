@@ -31,7 +31,7 @@ export default function LancamentoForm({ inicial, onClose }: { inicial: Partial<
     categoria_id: inicial.categoria_id ?? '',
     conta_id: inicial.conta_id ?? '',
     conta_destino_id: inicial.conta_destino_id ?? '',
-    efetivada: inicial.status === 'efetivada',
+    efetivada: inicial.status === 'efetivada' || inicial.tipo === 'transferencia',
     data_efetivacao: inicial.data_efetivacao ?? hoje(),
     observacao: inicial.observacao ?? '',
     divida_id: inicial.divida_id ?? '',
@@ -53,13 +53,15 @@ export default function LancamentoForm({ inicial, onClose }: { inicial: Partial<
       if (f.tipo === 'transferencia' && !f.conta_destino_id) throw new Error('Escolha a conta de destino.')
       if (f.tipo === 'transferencia' && f.conta_destino_id === f.conta_id) throw new Error('Origem e destino devem ser diferentes.')
       if (f.tipo !== 'transferencia' && !f.categoria_id) throw new Error('Escolha a categoria.')
+      const efet = f.tipo === 'transferencia' ? true : f.efetivada
+      const dataEfet = f.tipo === 'transferencia' ? f.data : f.data_efetivacao
       const corpo = {
         descricao: f.descricao.trim(), valor, data: f.data,
         categoria_id: f.tipo === 'transferencia' ? null : f.categoria_id,
         conta_id: f.conta_id,
         conta_destino_id: f.tipo === 'transferencia' ? f.conta_destino_id : null,
-        status: f.efetivada ? 'efetivada' : 'pendente',
-        data_efetivacao: f.efetivada ? f.data_efetivacao : null,
+        status: efet ? 'efetivada' : 'pendente',
+        data_efetivacao: efet ? dataEfet : null,
         observacao: f.observacao.trim() || null,
         divida_id: f.tipo === 'transferencia' ? null : f.divida_id || null,
       }
@@ -86,7 +88,7 @@ export default function LancamentoForm({ inicial, onClose }: { inicial: Partial<
         <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Tipo">
           {(Object.keys(ROTULOS) as TipoForm[]).map((t) => (
             <button type="button" key={t} role="radio" aria-checked={f.tipo === t} disabled={!novo && f.tipo !== t}
-              onClick={() => { set('tipo', t); set('categoria_id', '') }}
+              onClick={() => { setF((p) => ({ ...p, tipo: t, categoria_id: '', efetivada: t === 'transferencia' ? true : p.efetivada })) }}
               className={cn('h-11 rounded-md border text-sm font-medium disabled:opacity-40',
                 f.tipo === t && t === 'receita' && 'border-success bg-success/10 text-success',
                 f.tipo === t && t === 'despesa' && 'border-destructive bg-destructive/10 text-destructive',
@@ -98,7 +100,7 @@ export default function LancamentoForm({ inicial, onClose }: { inicial: Partial<
         <Field label="Descrição"><Input value={f.descricao} onChange={(e) => set('descricao', e.target.value)} maxLength={200} required /></Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Valor (R$)"><Input inputMode="decimal" placeholder="0,00" value={f.valor} onChange={(e) => set('valor', e.target.value)} required /></Field>
-          <Field label={f.tipo === 'receita' ? 'Data prevista' : 'Vencimento / data'}><Input type="date" value={f.data} onChange={(e) => set('data', e.target.value)} required /></Field>
+          <Field label={f.tipo === 'receita' ? 'Data prevista' : f.tipo === 'transferencia' ? 'Data da transferência' : 'Vencimento / data'}><Input type="date" value={f.data} onChange={(e) => set('data', e.target.value)} required /></Field>
         </div>
         {f.tipo !== 'transferencia' && (
           <Field label="Categoria">
@@ -124,11 +126,15 @@ export default function LancamentoForm({ inicial, onClose }: { inicial: Partial<
             </Field>
           )}
         </div>
-        <label className="flex min-h-[2.75rem] items-center gap-3 text-sm">
-          <input type="checkbox" className="h-5 w-5" checked={f.efetivada} onChange={(e) => set('efetivada', e.target.checked)} />
-          {f.tipo === 'receita' ? 'Já foi recebida' : f.tipo === 'despesa' ? 'Já foi paga' : 'Já foi realizada'}
-        </label>
-        {f.efetivada && <Field label="Data da efetivação"><Input type="date" value={f.data_efetivacao} onChange={(e) => set('data_efetivacao', e.target.value)} /></Field>}
+        {f.tipo !== 'transferencia' && (
+          <>
+            <label className="flex min-h-[2.75rem] items-center gap-3 text-sm">
+              <input type="checkbox" className="h-5 w-5" checked={f.efetivada} onChange={(e) => set('efetivada', e.target.checked)} />
+              {f.tipo === 'receita' ? 'Já foi recebida' : f.tipo === 'despesa' ? 'Já foi paga' : 'Já foi realizada'}
+            </label>
+            {f.efetivada && <Field label="Data da efetivação"><Input type="date" value={f.data_efetivacao} onChange={(e) => set('data_efetivacao', e.target.value)} /></Field>}
+          </>
+        )}
         {f.tipo !== 'transferencia' && dividasOpcoes.length > 0 && (
           <Field label={f.tipo === 'receita' ? 'Abate qual valor a receber? (opcional)' : 'Abate qual dívida? (opcional)'}>
             <Select value={f.divida_id} onChange={(e) => set('divida_id', e.target.value)}>
